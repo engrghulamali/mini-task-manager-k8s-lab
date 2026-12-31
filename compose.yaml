@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: task_manager
+      MYSQL_USER: task_user
+      MYSQL_PASSWORD: task_password_dev_only
+      MYSQL_ROOT_PASSWORD: root_password_dev_only
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_password_dev_only"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [app-net]
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: task_manager
+      DB_USER: task_user
+      DB_PASSWORD: task_password_dev_only
+    ports:
+      - "8080:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [app-net]
+
+  frontend:
+    build: ./frontend
+    environment:
+      PHP_API_URL: http://backend
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on: [backend]
+    networks: [app-net]
+
+volumes:
+  mysql_data:
+
+networks:
+  app-net:
+    driver: bridge
