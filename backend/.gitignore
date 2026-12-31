@@ -1,0 +1,11 @@
+# Composer dependencies
+vendor/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.phpunit.result.cache

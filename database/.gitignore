@@ -1,0 +1,5 @@
+# Local dumps and backups (init.sql stays tracked)
+*.dump
+*.sql.gz
+*.bak
+data/
